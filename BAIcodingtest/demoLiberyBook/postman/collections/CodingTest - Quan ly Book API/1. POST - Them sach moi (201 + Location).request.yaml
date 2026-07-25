@@ -1,0 +1,36 @@
+$kind: http-request
+description: |-
+  Them mot cuon sach moi.
+  Khong gui id - JPA tu sinh bang AUTO_INCREMENT.
+  Tra ve 201 Created kem header Location tro toi tai nguyen vua tao.
+url: "{{baseUrl}}/api/books"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+        "title": "Lập trình Java cơ bản",
+        "author": "Nguyễn Văn An",
+        "price": 150000.50
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 201 Created', function () {
+          pm.response.to.have.status(201);
+      });
+
+      pm.test('Co header Location', function () {
+          pm.response.to.have.header('Location');
+      });
+
+      pm.test('Response co id do JPA sinh tu dong', function () {
+          var body = pm.response.json();
+          pm.expect(body.id).to.be.a('number');
+          pm.collectionVariables.set('bookId', body.id);
+          console.log('Da luu bookId = ' + body.id);
+      });
+    language: text/javascript
+order: 1000

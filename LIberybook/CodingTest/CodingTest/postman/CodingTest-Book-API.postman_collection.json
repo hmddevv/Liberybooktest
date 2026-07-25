@@ -1,0 +1,365 @@
+{
+  "info": {
+    "name": "CodingTest - Quan ly Book API",
+    "description": "Kiem tra giua ky - Lap trinh ung dung voi Java.\nRESTful API quan ly Book: POST/GET/PUT/DELETE tren /api/books.\n\nCach dung:\n1. Bat MySQL: docker start gdu-mysql\n2. Chay app: mvnw spring-boot:run\n3. Bam Run collection de chay tuan tu ca 8 request.\n\nBien {{bookId}} duoc tu dong gan sau request POST dau tien.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "bookId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. POST - Them sach moi (201 + Location)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 201 Created', function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test('Co header Location', function () {",
+              "    pm.response.to.have.header('Location');",
+              "});",
+              "",
+              "pm.test('Response co id do JPA sinh tu dong', function () {",
+              "    var body = pm.response.json();",
+              "    pm.expect(body.id).to.be.a('number');",
+              "    pm.collectionVariables.set('bookId', body.id);",
+              "    console.log('Da luu bookId = ' + body.id);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"title\": \"Lập trình Java cơ bản\",\n    \"author\": \"Nguyễn Văn An\",\n    \"price\": 150000.50\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/books",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "books"]
+        },
+        "description": "Them mot cuon sach moi.\nKhong gui id - JPA tu sinh bang AUTO_INCREMENT.\nTra ve 201 Created kem header Location tro toi tai nguyen vua tao."
+      }
+    },
+    {
+      "name": "2. POST - Them sach thu hai (201)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 201 Created', function () {",
+              "    pm.response.to.have.status(201);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"title\": \"Spring Boot thực chiến\",\n    \"author\": \"Trần Thị Bình\",\n    \"price\": 320000\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/books",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "books"]
+        },
+        "description": "Them cuon thu hai de request GET danh sach co nhieu hon mot phan tu."
+      }
+    },
+    {
+      "name": "3. GET - Lay danh sach sach (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Tra ve mang JSON', function () {",
+              "    pm.expect(pm.response.json()).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/books",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "books"]
+        },
+        "description": "Lay toan bo danh sach sach.\nDanh sach rong van tra 200 kem mang [] chu khong phai 404."
+      }
+    },
+    {
+      "name": "4. GET - Lay chi tiet theo id (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Dung cuon sach vua tao', function () {",
+              "    var body = pm.response.json();",
+              "    pm.expect(String(body.id)).to.eql(pm.collectionVariables.get('bookId'));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/books/{{bookId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "books", "{{bookId}}"]
+        },
+        "description": "Lay chi tiet mot cuon sach theo id lay tu bien {{bookId}}."
+      }
+    },
+    {
+      "name": "5. PUT - Cap nhat sach (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Du lieu da duoc cap nhat', function () {",
+              "    pm.expect(pm.response.json().title).to.eql('Lập trình Java nâng cao');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"title\": \"Lập trình Java nâng cao\",\n    \"author\": \"Nguyễn Văn An\",\n    \"price\": 199000.99\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/books/{{bookId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "books", "{{bookId}}"]
+        },
+        "description": "Cap nhat toan bo thong tin cuon sach.\nKhong tao moi nen tra 200 chu khong phai 201."
+      }
+    },
+    {
+      "name": "6. DELETE - Xoa sach (204)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 204 No Content', function () {",
+              "    pm.response.to.have.status(204);",
+              "});",
+              "",
+              "pm.test('Body rong', function () {",
+              "    pm.expect(pm.response.text()).to.be.empty;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/books/{{bookId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "books", "{{bookId}}"]
+        },
+        "description": "Xoa cuon sach vua thao tac.\nXoa xong khong con gi de tra ve nen dung 204 No Content."
+      }
+    },
+    {
+      "name": "7. GET - Id vua xoa (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 404 Not Found', function () {",
+              "    pm.response.to.have.status(404);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/books/{{bookId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "books", "{{bookId}}"]
+        },
+        "description": "Goi lai id vua bi xoa o request 6 - phai tra 404."
+      }
+    },
+    {
+      "name": "8. GET - Id khong ton tai (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 404 Not Found', function () {",
+              "    pm.response.to.have.status(404);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/books/9999",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "books", "9999"]
+        },
+        "description": "Lay chi tiet mot id chac chan khong ton tai."
+      }
+    },
+    {
+      "name": "9. PUT - Id khong ton tai (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 404 Not Found', function () {",
+              "    pm.response.to.have.status(404);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"title\": \"Sách không tồn tại\",\n    \"author\": \"Không rõ\",\n    \"price\": 1000\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/books/9999",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "books", "9999"]
+        },
+        "description": "Cap nhat mot id khong ton tai - phai tra 404 chu khong tao moi."
+      }
+    },
+    {
+      "name": "10. DELETE - Id khong ton tai (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 404 Not Found', function () {",
+              "    pm.response.to.have.status(404);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/books/9999",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "books", "9999"]
+        },
+        "description": "Xoa mot id khong ton tai - phai tra 404."
+      }
+    }
+  ]
+}

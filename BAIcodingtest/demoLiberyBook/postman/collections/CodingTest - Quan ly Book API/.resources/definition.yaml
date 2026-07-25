@@ -1,0 +1,14 @@
+$kind: collection
+description: |-
+  Kiem tra giua ky - Lap trinh ung dung voi Java.
+  RESTful API quan ly Book: POST/GET/PUT/DELETE tren /api/books.
+
+  Cach dung:
+  1. Bat MySQL: docker start gdu-mysql
+  2. Chay app: mvnw spring-boot:run
+  3. Bam Run collection de chay tuan tu ca 8 request.
+
+  Bien {{bookId}} duoc tu dong gan sau request POST dau tien.
+variables:
+  baseUrl: http://localhost:8080
+  bookId: ""

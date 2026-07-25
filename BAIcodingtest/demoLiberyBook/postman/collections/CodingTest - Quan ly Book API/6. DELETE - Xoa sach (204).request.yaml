@@ -1,0 +1,18 @@
+$kind: http-request
+description: |-
+  Xoa cuon sach vua thao tac.
+  Xoa xong khong con gi de tra ve nen dung 204 No Content.
+url: "{{baseUrl}}/api/books/{{bookId}}"
+method: DELETE
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 204 No Content', function () {
+          pm.response.to.have.status(204);
+      });
+
+      pm.test('Body rong', function () {
+          pm.expect(pm.response.text()).to.be.empty;
+      });
+    language: text/javascript
+order: 6000

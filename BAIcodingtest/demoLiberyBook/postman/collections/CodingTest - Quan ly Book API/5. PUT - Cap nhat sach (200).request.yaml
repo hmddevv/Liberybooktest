@@ -1,0 +1,28 @@
+$kind: http-request
+description: |-
+  Cap nhat toan bo thong tin cuon sach.
+  Khong tao moi nen tra 200 chu khong phai 201.
+url: "{{baseUrl}}/api/books/{{bookId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+        "title": "Lập trình Java nâng cao",
+        "author": "Nguyễn Văn An",
+        "price": 199000.99
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 200 OK', function () {
+          pm.response.to.have.status(200);
+      });
+
+      pm.test('Du lieu da duoc cap nhat', function () {
+          pm.expect(pm.response.json().title).to.eql('Lập trình Java nâng cao');
+      });
+    language: text/javascript
+order: 5000
